@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* Every colour / easing used by a component lives here, never inline. */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Brand */
+  --color-brand-yellow: #fedb00;
+  --color-brand-yellow-hover: #e5c500;
+
+  /* Surfaces (dark → light) */
+  --color-surface-base: #0a0a09;
+  --color-surface-elevated: #151513;
+  --color-surface-card: #1b1b18;
+
+  /* Ink (text) — every step passes WCAG AA (≥4.5:1) on base + elevated */
+  --color-ink-primary: #f7f7f5;
+  --color-ink-secondary: #d4d4ce;
+  --color-ink-soft: #b8b8b0;
+  --color-ink-muted: #9c9c95;
+  --color-ink-subtle: #8c8c85;
+  --color-ink-inverse: #0a0a09; /* text on brand-yellow */
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* `inline` because these reference other CSS variables set by next/font */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    @apply bg-surface-base text-ink-primary;
+    scroll-behavior: smooth;
+    /* Stops the layout shifting when the modal locks body scroll */
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-surface-base text-ink-primary;
+    overflow-x: clip;
+  }
+
+  /*
+   * Single source of truth for the fixed-header offset: used by native hash
+   * navigation AND read by lib/scroll.ts for the animated scroll.
+   */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    @apply bg-brand-yellow text-ink-inverse;
+  }
+}
+
+/* Smooth infinite marquee for partner schools strip */
+@keyframes tripit-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@utility animate-tripit-marquee {
+  animation: tripit-marquee 26s linear infinite;
+  will-change: transform;
+
+  &:hover {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hide the horizontal scrollbar on the mobile "Leaving soon" rail */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
